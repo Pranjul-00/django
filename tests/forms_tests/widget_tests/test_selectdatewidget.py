@@ -27,6 +27,42 @@ class SelectDateWidgetTest(WidgetTest):
         ),
     )
 
+    def test_custom_ids(self):
+        class DateForm(Form):
+            birthday = DateField(
+                label="Birthday:", widget=SelectDateWidget(years=[2026])
+            )
+
+        id_cases = [
+            ("id_%s", None, "id_birthday"),
+            ("profile_%s", None, "profile_birthday"),
+            (True, None, "birthday"),
+            ("profile_%s", "custom_date", "custom_date"),
+        ]
+        for language, first in (("en", "month"), ("en-gb", "day"), ("ja", "year")):
+            with translation.override(language):
+                for auto_id, widget_id, base_id in id_cases:
+                    with self.subTest(language=language, auto_id=auto_id, id=widget_id):
+                        form = DateForm(auto_id=auto_id)
+                        if widget_id:
+                            form.fields["birthday"].widget.attrs["id"] = widget_id
+                        html = form.as_p()
+                        self.assertInHTML(
+                            f'<label for="{base_id}_{first}">Birthday:</label>', html
+                        )
+                        for part in ("month", "day", "year"):
+                            self.assertIn(f'name="birthday_{part}"', html)
+                            self.assertIn(f'id="{base_id}_{part}"', html)
+
+    def test_render_id_overrides_widget_id(self):
+        widget = SelectDateWidget(attrs={"id": "widget_date"}, years=[2026])
+        context = widget.get_context("birthday", None, {"id": "render_date"})
+        self.assertEqual(
+            {subwidget["attrs"]["id"] for subwidget in context["widget"]["subwidgets"]},
+            {"render_date_year", "render_date_month", "render_date_day"},
+        )
+        self.assertEqual(widget.attrs["id"], "widget_date")
+
     def test_render_empty(self):
         self.check_html(
             self.widget,

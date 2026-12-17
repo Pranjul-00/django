@@ -1211,6 +1211,8 @@ class SelectDateWidget(Widget):
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
+        widget_attrs = context["widget"]["attrs"]
+        base_id = widget_attrs.get("id")
         date_context = {}
         year_choices = [(i, str(i)) for i in self.years]
         if not self.is_required:
@@ -1221,7 +1223,10 @@ class SelectDateWidget(Widget):
         ).get_context(
             name=year_name,
             value=context["widget"]["value"]["year"],
-            attrs={**context["widget"]["attrs"], "id": "id_%s" % year_name},
+            attrs={
+                **widget_attrs,
+                "id": f"{base_id}_year" if base_id else f"id_{year_name}",
+            },
         )
         month_choices = list(self.months.items())
         if not self.is_required:
@@ -1232,7 +1237,10 @@ class SelectDateWidget(Widget):
         ).get_context(
             name=month_name,
             value=context["widget"]["value"]["month"],
-            attrs={**context["widget"]["attrs"], "id": "id_%s" % month_name},
+            attrs={
+                **widget_attrs,
+                "id": f"{base_id}_month" if base_id else f"id_{month_name}",
+            },
         )
         day_choices = [(i, i) for i in range(1, 32)]
         if not self.is_required:
@@ -1244,7 +1252,10 @@ class SelectDateWidget(Widget):
         ).get_context(
             name=day_name,
             value=context["widget"]["value"]["day"],
-            attrs={**context["widget"]["attrs"], "id": "id_%s" % day_name},
+            attrs={
+                **widget_attrs,
+                "id": f"{base_id}_day" if base_id else f"id_{day_name}",
+            },
         )
         subwidgets = []
         for field in self._parse_date_fmt():

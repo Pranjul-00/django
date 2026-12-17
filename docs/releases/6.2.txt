@@ -520,6 +520,11 @@ PostgreSQL 16 and higher.
 Miscellaneous
 -------------
 
+* :class:`~django.forms.SelectDateWidget` now uses the form's custom
+  ``auto_id`` or the widget's custom ``id`` as the base for its dropdown IDs.
+  Update selectors that relied on the previous ``id_<field_name>_<part>``
+  IDs when a custom ID was configured.
+
 * Views decorated with :func:`~django.views.decorators.http.require_safe` now
   also accept the ``QUERY`` method, which :rfc:`RFC 10008 <10008#section-2>`
   defines as safe and idempotent. Use ``require_http_methods(["GET", "HEAD"])``
